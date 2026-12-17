@@ -28,6 +28,15 @@ const esmSource = await readFile(esmUrl, 'utf8');
 
 assert.deepEqual(Object.keys(cjsExports).sort(), ['Scannable', 'Scanner']);
 assert.match(esmSource, /export\s*\{[^}]*Scannable[^}]*Scanner[^}]*\}/s);
+// webpack 5 parses .js files under "type": "commonjs" as CommonJS and rejects
+// the ESM build's import statements.
+if (packageJson.module.endsWith('.js')) {
+  assert.notEqual(
+    packageJson.type,
+    'commonjs',
+    `${packageJson.module} is ESM, so package.json must not set "type": "commonjs"`,
+  );
+}
 assert.doesNotMatch(esmSource, /from ['"](?:node:)?crypto['"]|require\(['"](?:node:)?crypto['"]\)/);
 assert.doesNotMatch(esmSource, /(?:^|[=(:,;]\s*)\([^)]*\)\s*=>/m);
 assert.match(document.head.textContent, /\.scanner__focused/);
